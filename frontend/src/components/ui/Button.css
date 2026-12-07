@@ -5,13 +5,17 @@
   gap: var(--spacing-2);
   min-inline-size: var(--target-size-min);
   min-block-size: var(--target-size-min);
-  padding: var(--spacing-3) var(--spacing-6);
+  max-inline-size: 100%;
+  padding: var(--spacing-3) clamp(var(--spacing-3), 2vw, var(--spacing-6));
   border: 0;
   border-radius: var(--radius-md);
   font-family: var(--font-family-primary);
   font-size: var(--font-size-label-default);
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-label-default);
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   color: var(--color-action-primary-text);
   cursor: pointer;
   transition: background-color 150ms ease, box-shadow 150ms ease;

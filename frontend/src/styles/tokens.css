@@ -78,6 +78,7 @@
   --line-height-home-description: 1.5rem;
   --layout-page-max: 1440px;
   --layout-content-max: 1280px;
+  --layout-gutter: clamp(1rem, 4vw, 5rem);
 }
 
 .text-display-brand {

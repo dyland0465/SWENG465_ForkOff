@@ -100,6 +100,29 @@ async function fill(selector, value) {
   })()`)
 }
 async function viewport(width) { await cdp('Emulation.setDeviceMetricsOverride', { width, height: 900, deviceScaleFactor: 1, mobile: width < 769 }) }
+
+async function homeArtwork(label) {
+  const issues = await evaluate(`(() => {
+    const issues = [], image = document.querySelector('.home-hero__illustration')
+    if (!image?.complete || image.naturalWidth !== 2171 || image.naturalHeight !== 724) return ['Original artwork did not load']
+    const r = image.getBoundingClientRect(), copy = document.querySelector('.home-hero__copy').getBoundingClientRect()
+    // Only the PNG's transparent top may overlap the copy; every food pixel
+    // must remain visible, including both horizontal edges and the bottom.
+    const paint = { left: r.left, right: r.right, top: r.top + r.height * 294 / 724, bottom: r.bottom }
+    if (r.width <= 0 || r.height <= 0 || Math.abs(r.width / r.height - 2171 / 724) > 0.005) issues.push('Artwork is hidden or stretched')
+    if (paint.left < -1 || paint.right > innerWidth + 1) issues.push('Artwork extends beyond the viewport horizontally')
+    if (paint.top < copy.bottom - 1 || paint.bottom > innerHeight + 1) issues.push('Visible artwork overlaps copy or extends below the viewport')
+    if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('Horizontal document overflow')
+    for (let parent = image; parent; parent = parent.parentElement) {
+      const style = getComputedStyle(parent), p = parent.getBoundingClientRect()
+      if (style.maskImage !== 'none' || style.clipPath !== 'none') issues.push('Artwork is masked by ' + parent.className)
+      if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX) && (paint.left < p.left - 1 || paint.right > p.right + 1)) issues.push('Artwork is clipped horizontally by ' + parent.className)
+      if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY) && (paint.top < p.top - 1 || paint.bottom > p.bottom + 1)) issues.push('Artwork is clipped vertically by ' + parent.className)
+    }
+    return issues
+  })()`)
+  assert.deepEqual(issues, [], label); pass(label)
+}
 async function layout(label) {
   const issues = await evaluate(`(() => {
     const issues = [], controls = [...document.querySelectorAll('header a,header button,main a,main button,main input,main select,dialog[open] button')].filter(el => el.getClientRects().length && !el.matches('.skip-link'))
@@ -250,9 +273,10 @@ try {
   await check(`!document.querySelector('main input[maxlength="80"]')`, 'Guests never receive host-only saved-group controls')
   await check(`document.querySelector('.guest-groups-reminder')?.textContent.includes('guest membership') && !document.querySelector('.guest-groups-reminder a[href="/login"]')`, 'Active guest tip explains identity limitation and opens information before authentication')
   await navigate('/'); await waitText('Same crew every weekend?')
-  await check(`!!document.querySelector('.home-hero__actions button') && document.querySelector('.home-hero__illustration').getBoundingClientRect().width > innerWidth`, 'Home tip preserves main lobby actions and illustration crop')
+  await check(`['Create a lobby', 'Join with a code'].every(label => [...document.querySelectorAll('.home-hero__actions button')].some(button => button.textContent.trim() === label))`, 'Home tip preserves both primary lobby actions')
+  await homeArtwork('375px Home tip preserves the complete original illustration')
   await screenshot('home-375')
-  for (const width of [1024,1920]) { await viewport(width); await navigate('/'); await waitText('Same crew every weekend?'); await screenshot(`home-${width}`) }
+  for (const width of [1024,1920]) { await viewport(width); await navigate('/'); await waitText('Same crew every weekend?'); await homeArtwork(`${width}px Home illustration is complete and contained`); await screenshot(`home-${width}`) }
   await viewport(375)
   await activate('button[aria-label="Dismiss saved groups tips for this session"]')
   await navigate('/lobbies/create'); await poll(() => evaluate(`!!document.querySelector('input[name=displayName]')`), 'Guest create after tip dismissal')

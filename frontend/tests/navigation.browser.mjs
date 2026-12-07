@@ -57,6 +57,16 @@ async function activate(selector) {
   await evaluate(`document.querySelector(${JSON.stringify(selector)}).focus({preventScroll: true})`)
   await key('Enter', 'Enter', 13, '\r')
 }
+async function headerControl(selector, label) {
+  const control = `[...document.querySelectorAll(${JSON.stringify('.app-header ' + selector)})].find(el => !el.disabled && el.getClientRects().length && el.textContent.trim() === ${JSON.stringify(label)})`
+  if (!await evaluate(`Boolean(${control})`)) {
+    await check("document.querySelector('.app-header__menu-toggle')?.getClientRects().length > 0", 'Compact header exposes a navigation toggle')
+    await activate('.app-header__menu-toggle')
+    await poll(() => evaluate(`Boolean(${control})`), `Visible ${label} navigation`)
+  }
+  await evaluate(`(${control}).focus({preventScroll: true})`)
+  await key('Enter', 'Enter', 13, '\r')
+}
 async function scroll(y) {
   await evaluate(`window.scrollTo(0, ${y})`)
   await delay(80)
@@ -173,14 +183,19 @@ try {
   await atRoute('/', 0, 'Header brand returns Home at top with main focused')
   await activate('.home-hero__actions button:nth-child(2)')
   await atRoute('/lobbies/join', 0, 'Home Join action focuses destination')
-  await activate('.app-header__nav a')
+  await headerControl('nav a[href="/"]', 'Home')
   await atRoute('/', 0, 'Header Home navigation focuses destination')
-  await activate('.app-header__nav button:last-of-type')
-  await atRoute('/lobbies/join', 0, 'Header Enter lobby code focuses destination')
-  await activate('.app-header__nav button:first-of-type')
+  await headerControl('button', 'Join lobby')
+  await atRoute('/lobbies/join', 0, 'Header Join lobby focuses destination')
+  await headerControl('nav button', 'How it works')
   await check("document.querySelector('dialog[open]').contains(document.activeElement)", 'Existing dialog focuses modal content')
   await key('Escape', 'Escape', 27)
-  await check("!document.querySelector('dialog[open]') && document.activeElement.textContent === 'How it works'", 'Existing dialog restores trigger focus on Escape')
+  await check(`(() => {
+    if (document.querySelector('dialog[open]')) return false
+    const toggle = document.querySelector('.app-header__menu-toggle')
+    if (toggle?.getClientRects().length) return document.activeElement === toggle && toggle.getAttribute('aria-expanded') === 'false'
+    return document.activeElement.textContent.trim() === 'How it works' && document.activeElement.getClientRects().length > 0
+  })()`, 'Existing dialog restores focus to its visible desktop or compact-header trigger on Escape')
   await activate('.skip-link')
   await check("document.activeElement.id === 'main-content' && location.hash === '#main-content'", 'Existing skip link focuses main content')
   assert.deepEqual(errors, [], 'No browser runtime exceptions')

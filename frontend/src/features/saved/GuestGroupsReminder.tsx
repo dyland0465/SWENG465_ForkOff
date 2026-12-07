@@ -52,11 +52,11 @@ export function GuestGroupsReminder({ context }: { context: ReminderContext }) {
   return (
     <aside className={`guest-groups-reminder guest-groups-reminder--${context}`} aria-label="Saved groups tip">
       <div className="guest-groups-reminder__copy">
-        <p><strong>{copy[context].title}</strong> {copy[context].description}</p>
+        {context !== 'home' && <p><strong>{copy[context].title}</strong> {copy[context].description}</p>}
         {(context === 'lobby' || context === 'results') && (
           <p className="guest-groups-reminder__session">Finish this session before signing in; your guest membership won’t transfer.</p>
         )}
-        <TextAction to={paths.groups}>Explore Saved Groups</TextAction>
+        <TextAction to={paths.groups}>{context === 'home' ? `${copy.home.title} Explore Saved Groups` : 'Explore Saved Groups'}</TextAction>
       </div>
       <button type="button" className="guest-groups-reminder__dismiss" aria-label="Dismiss saved groups tips for this session" onClick={dismiss}>
         <span aria-hidden="true">×</span>

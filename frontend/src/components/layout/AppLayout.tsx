@@ -14,6 +14,7 @@ export function AppLayout() {
   const [showHowItWorks, setShowHowItWorks] = useState(false)
   const navigate = useNavigate()
   const lobbyNotice = useLocation().state?.lobbyNotice as string | undefined
+  const isHome = useMatch({ path: paths.home, end: true }) !== null
   const isCreateLobby = useMatch(paths.createLobby) !== null
   const isJoinLobby = useMatch(paths.joinLobby) !== null
   const isLogin = useMatch(paths.login) !== null
@@ -29,11 +30,8 @@ export function AppLayout() {
 
   return (
     <>
-      {/* Reuse the original Home canvas so its dimensions and cropping stay unchanged. */}
-      {/* Login: added `|| isLogin` to reuse the lobby-screen styling, and the
-          login-screen class so LoginScreen.css can un-highlight the Home tab. */}
       <div
-        className={`home-screen${isCreateLobby || isJoinLobby || isLogin ? ' lobby-screen' : ''}${isLobby || isGroupChat ? ' lobby-detail-screen' : ''}${isLobby ? ' lobby-page-screen' : ''}${isDiscovery || isVoting || isRestaurantDetails || isResults ? ' discovery-screen' : ''}${isVoting ? ' voting-screen' : ''}${isLogin ? ' login-screen' : ''}`}
+        className={`home-screen${isHome ? ' home-screen--home' : ''}${isCreateLobby || isJoinLobby || isLogin ? ' lobby-screen' : ''}${isLobby || isGroupChat ? ' lobby-detail-screen' : ''}${isLobby ? ' lobby-page-screen' : ''}${isDiscovery || isVoting || isRestaurantDetails || isResults ? ' discovery-screen' : ''}${isVoting ? ' voting-screen' : ''}${isLogin ? ' login-screen' : ''}`}
       >
         {!isPartnerDashboard && (
           <AppHeader

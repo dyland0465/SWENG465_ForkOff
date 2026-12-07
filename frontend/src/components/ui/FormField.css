@@ -3,6 +3,7 @@
   align-content: start;
   gap: var(--spacing-2);
   min-inline-size: 0;
+  overflow-wrap: anywhere;
 }
 
 .ui-field__control {

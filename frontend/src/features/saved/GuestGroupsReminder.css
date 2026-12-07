@@ -11,6 +11,7 @@
   font-size: var(--font-size-caption-default);
   line-height: var(--line-height-caption-default);
   text-align: start;
+  overflow-wrap: anywhere;
 }
 
 .guest-groups-reminder__copy {
@@ -56,22 +57,17 @@
   display: block;
   inline-size: 100%;
   max-inline-size: 28rem;
-  margin-block-start: var(--spacing-4);
+  margin-block-start: var(--spacing-2);
   margin-inline: auto;
-  padding-inline: var(--target-size-min);
+  padding: 0 var(--target-size-min) 0 var(--spacing-2);
   border: 0;
   background: transparent;
   text-align: center;
 }
 
-.guest-groups-reminder--home strong {
-  display: block;
-  margin-block-end: var(--spacing-1);
-}
-
 .guest-groups-reminder--home .ui-text-action {
   justify-content: center;
-  margin-block-start: var(--spacing-1);
+  padding-block: var(--spacing-2);
   text-align: center;
 }
 
@@ -86,3 +82,19 @@
 .guest-groups-reminder--create,
 .guest-groups-reminder--lobby,
 .guest-groups-reminder--results { margin-block-start: var(--spacing-6); }
+
+@media (max-width: 240px) {
+  .guest-groups-reminder:not(.guest-groups-reminder--home) {
+    flex-wrap: wrap;
+    padding: var(--spacing-2);
+  }
+
+  .guest-groups-reminder:not(.guest-groups-reminder--home) .guest-groups-reminder__copy {
+    flex-basis: 100%;
+  }
+
+  .guest-groups-reminder:not(.guest-groups-reminder--home) .guest-groups-reminder__dismiss {
+    margin-block-start: 0;
+    margin-inline-start: auto;
+  }
+}

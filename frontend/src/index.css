@@ -34,7 +34,7 @@
 }
 
 body {
-  min-inline-size: 320px;
+  min-inline-size: 0;
   margin: 0;
 }
 

@@ -18,7 +18,9 @@
   justify-content: space-between;
   align-items: center;
   gap: var(--spacing-3);
+  flex-wrap: wrap;
 }
+.lobby-preview__header > div, .lobby-preview__crew-header > div { min-inline-size: 0; max-inline-size: 100%; }
 
 .lobby-preview__header { margin-block-end: var(--spacing-3); }
 .lobby-preview h1 { font-size: clamp(1.25rem, 3vw, 1.75rem); }
@@ -27,7 +29,10 @@
 .lobby-preview__crew-header p { color: var(--color-text-secondary); font-size: .875rem; }
 .lobby-preview .lobby-code {
   inline-size: auto;
-  flex: 0 0 auto;
+  flex: 0 1 auto;
+  flex-wrap: wrap;
+  min-inline-size: 0;
+  max-inline-size: 100%;
   gap: var(--spacing-3);
   padding: var(--spacing-3);
   border-radius: var(--radius-md);
@@ -42,7 +47,7 @@
   grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
   gap: var(--spacing-3);
 }
-.lobby-preview__column { display: grid; align-content: start; gap: var(--spacing-3); min-inline-size: 0; }
+.lobby-preview__column { display: grid; grid-template-columns: minmax(0, 1fr); align-content: start; gap: var(--spacing-3); min-inline-size: 0; }
 .lobby-preview__panel,
 .lobby-preview .lobby-round-filters,
 .lobby-preview .lobby-chat-preview {

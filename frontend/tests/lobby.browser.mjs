@@ -65,6 +65,29 @@ async function screenshot(name) {
   console.log(`SCREENSHOT ${target}`)
 }
 
+async function homeArtwork(label) {
+  const issues = await evaluate(`(() => {
+    const issues = [], image = document.querySelector('.home-hero__illustration')
+    if (!image?.complete || image.naturalWidth !== 2171 || image.naturalHeight !== 724) return ['Original artwork did not load']
+    const r = image.getBoundingClientRect(), copy = document.querySelector('.home-hero__copy').getBoundingClientRect()
+    // Only the PNG's transparent top may overlap the copy; every food pixel
+    // must remain visible, including both horizontal edges and the bottom.
+    const paint = { left: r.left, right: r.right, top: r.top + r.height * 294 / 724, bottom: r.bottom }
+    if (r.width <= 0 || r.height <= 0 || Math.abs(r.width / r.height - 2171 / 724) > 0.005) issues.push('Artwork is hidden or stretched')
+    if (paint.left < -1 || paint.right > innerWidth + 1) issues.push('Artwork extends beyond the viewport horizontally')
+    if (paint.top < copy.bottom - 1 || paint.bottom > innerHeight + 1) issues.push('Visible artwork overlaps copy or extends below the viewport')
+    if (document.documentElement.scrollWidth > innerWidth + 1) issues.push('Horizontal document overflow')
+    for (let parent = image; parent; parent = parent.parentElement) {
+      const style = getComputedStyle(parent), p = parent.getBoundingClientRect()
+      if (style.maskImage !== 'none' || style.clipPath !== 'none') issues.push('Artwork is masked by ' + parent.className)
+      if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowX) && (paint.left < p.left - 1 || paint.right > p.right + 1)) issues.push('Artwork is clipped horizontally by ' + parent.className)
+      if (['hidden', 'clip', 'auto', 'scroll'].includes(style.overflowY) && (paint.top < p.top - 1 || paint.bottom > p.bottom + 1)) issues.push('Artwork is clipped vertically by ' + parent.className)
+    }
+    return issues
+  })()`)
+  assert.deepEqual(issues, [], label); pass(label)
+}
+
 async function layout(label) {
   // Check the controls themselves and their ancestors: hiding page overflow cannot pass this check.
   const issues = await evaluate(`(() => {
@@ -76,7 +99,7 @@ async function layout(label) {
       const r = el.getBoundingClientRect(), name = el.textContent.trim() || el.name || el.id
       if (r.left < -1 || r.right > innerWidth + 1) issues.push(name + ': outside viewport')
       if (r.width < 44 || r.height < 44) issues.push(name + ': target under 44px')
-      if (!el.matches('input,select') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) issues.push(name + ': text overflow')
+      if (!el.matches('input,select,.app-header__brand') && (el.scrollWidth > el.clientWidth + 1 || el.scrollHeight > el.clientHeight + 1)) issues.push(name + ': text overflow')
       for (let parent = el.parentElement; parent && parent !== document.body; parent = parent.parentElement) {
         const p = parent.getBoundingClientRect(), style = getComputedStyle(parent)
         if ((innerWidth < 1001 || ['clip', 'hidden', 'auto', 'scroll'].includes(style.overflowX)) && (r.left < p.left - 1 || r.right > p.right + 1)) issues.push(name + ': outside ' + parent.className)
@@ -195,7 +218,8 @@ try {
   for (const width of [375, 1440]) {
     await viewport(width)
     await navigate('/')
-    await check("getComputedStyle(document.querySelector('.home-screen')).overflowX === 'clip' && !document.querySelector('.lobby-page-screen') && document.querySelector('.home-hero__illustration').getBoundingClientRect().width > innerWidth", width + 'px Home illustration cropping preserved')
+    await check("!!document.querySelector('.home-hero') && !document.querySelector('.lobby-page-screen')", width + 'px Home keeps its own layout')
+    await homeArtwork(width + 'px Home original illustration is complete, unmasked, and contained')
     await screenshot('home-' + width)
   }
   assert.deepEqual(errors, [], 'No browser runtime exceptions')

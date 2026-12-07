@@ -1,5 +1,5 @@
 /* 07_Restaurant_Details (33:80), using the existing Discovery header. */
-.restaurant-details-page { inline-size: calc(100% - 160px); max-inline-size: var(--layout-content-max); margin-inline: auto; padding-block: 33px var(--spacing-4); }
+.restaurant-details-page { inline-size: calc(100% - 2 * var(--layout-gutter)); max-inline-size: var(--layout-content-max); margin-inline: auto; padding-block: 33px var(--spacing-4); }
 .restaurant-details__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); }
 .restaurant-details__title h1 { font-size: var(--font-size-heading-h1); line-height: 50px; overflow-wrap: anywhere; }
 .restaurant-details__meta { margin-block-start: 6px; color: var(--color-text-secondary); font-size: var(--font-size-body-large); line-height: 23px; }
@@ -46,7 +46,6 @@
 .restaurant-details__demo-note span { overflow-wrap: anywhere; }
 
 @media (max-width: 1200px) {
-  .restaurant-details-page { inline-size: calc(100% - var(--spacing-16)); }
   .restaurant-details__visit-grid, .restaurant-details__map-grid { gap: var(--spacing-6); }
   .restaurant-details__actions .ui-button { flex: 1 1 40%; }
   .restaurant-details__actions .ui-button:first-child { margin-inline-end: 0; }
@@ -60,7 +59,7 @@
   .restaurant-details__return { min-block-size: 0; }
 }
 @media (max-width: 768px) {
-  .restaurant-details-page { inline-size: calc(100% - var(--spacing-8)); padding-block-start: var(--spacing-6); }
+  .restaurant-details-page { padding-block-start: var(--spacing-6); }
   .restaurant-details__title h1 { font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
   .restaurant-details__visit { padding: var(--spacing-4); }
   .restaurant-details__map-location { inset-inline-start: 38%; max-inline-size: calc(62% - 16px); }

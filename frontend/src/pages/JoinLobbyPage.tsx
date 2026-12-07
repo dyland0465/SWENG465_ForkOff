@@ -4,7 +4,6 @@ import { useState } from 'react'
 import type { FormEvent } from 'react'
 import { Button } from '../components/ui/Button'
 import { TextInput } from '../components/ui/FormField'
-import { ForkEmblem } from '../components/lobby/ForkEmblem'
 import { useLobbyForm } from '../components/lobby/useLobbyForm'
 import { validateCode, validateDisplayName } from '../components/lobby/lobbyForm'
 import { paths } from '../routes/paths'
@@ -57,32 +56,19 @@ export function JoinLobbyPage() {
   }
 
   return (
-    <main id="main-content" className="lobby-form-page" tabIndex={-1}>
-      {/*<h1 className="text-heading-h1">Join dinner crew</h1>
-      <p className="lobby-form-page__intro text-body-large">Enter your invitation code to help choose your crew’s restaurant.</p>
-      */}
+    <main id="main-content" className="lobby-form-page lobby-form-page--join" tabIndex={-1}>
       <div className="join-lobby lobby-panel">
-        <div className="join-lobby__invitation">
-          <div className="join-lobby__crew">
-            <h2 className="text-heading-h2">Your dinner crew</h2>
-            <p>{user ? `Joining as ${user.username}.` : "Join with an invitation code and display name; no account is needed."}</p>
-          </div>
-          <ForkEmblem />
-        </div>
-        <div className="join-lobby__members">
-          <div className="join-lobby__avatars" aria-hidden="true"><span>?</span><span>?</span><span>?</span></div>
-          <p>{hasJoined ? `Welcome, ${(user?.username ?? values.displayName.trim())}!` : 'Enter a code to join the dinner crew'}</p>
-        </div>
+        <h1 className="text-heading-h2">Join a lobby</h1>
         <form className="join-lobby__form" noValidate onSubmit={submit} onChange={() => { setStatus(''); setHasJoined(false) }}>
           <TextInput label="Invitation code" name="code" required autoCapitalize="characters" autoComplete="off" spellCheck={false} placeholder="Six letters or numbers" value={values.code} error={errors.code} onChange={event => setValue('code', event.target.value.toUpperCase())} onBlur={() => onBlur('code')} />
           {!user && <TextInput label="Display name" name="displayName" required autoComplete="nickname" placeholder="Your name" value={values.displayName} error={errors.displayName} onChange={event => setValue('displayName', event.target.value)} onBlur={() => onBlur('displayName')} />}
           <Button type="submit" disabled={loading || isSubmitting || hasJoined} aria-describedby="join-backend-note">
-            {isSubmitting ? 'Joining…' : hasJoined ? 'Joined' : user ? `Join as ${user.username}` : 'Join as guest'}
+            {isSubmitting ? 'Joining…' : hasJoined ? 'Joined' : user ? 'Join lobby' : 'Join as guest'}
           </Button>
-          <p id="join-backend-note" className="lobby-form-note">{user ? 'Your account username will be shown to the lobby.' : 'No account is needed; your display name is saved as a guest member.'}</p>
+          <p id="join-backend-note" className="lobby-form-note">{user ? 'Your account username is shown to the crew.' : 'No account needed. Your display name is shown to the crew.'}</p>
           <p className="lobby-form-status" role="status">{status}</p>
         </form>
-        <div className="join-lobby__help">Invite not working? Check the full link or ask your host for the six-character lobby code.</div>
+        <p className="join-lobby__help">Need a code? Ask your host.</p>
       </div>
     </main>
   )
