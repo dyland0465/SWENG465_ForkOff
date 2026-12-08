@@ -1,10 +1,11 @@
 /* 05_Discovery_Preview (33:54). */
 
 .discovery-page {
-  inline-size: calc(100% - 160px);
+  inline-size: calc(100% - 2 * var(--layout-gutter));
   max-inline-size: var(--layout-content-max);
   margin-inline: auto;
   padding-block: 33px var(--spacing-8);
+  overflow-wrap: anywhere;
 }
 .discovery-page__heading { display: flex; justify-content: space-between; gap: var(--spacing-6); }
 .discovery-page__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); }
@@ -65,8 +66,7 @@
 .discovery-options h2 { font-size: 1.25rem; line-height: 25px; }
 .discovery-options__copy p { max-inline-size: 760px; margin-block-start: 9px; color: var(--color-text-secondary); font-size: 0.9375rem; line-height: 19px; }
 .discovery-options__actions { display: flex; flex-direction: column; align-items: start; margin-block-start: -3px; }
-.discovery-demo-note { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; justify-items: start; gap: var(--spacing-3) var(--spacing-6); margin-block-start: var(--spacing-8); padding-block-start: var(--spacing-4); border-block-start: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: var(--font-size-caption-default); line-height: var(--line-height-caption-default); }
-.discovery-demo-note > .ui-text-action { grid-column: 2; grid-row: 1; }
+.discovery-demo-note { display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: start; justify-items: start; gap: var(--spacing-3) var(--spacing-6); margin-block-start: var(--spacing-8); padding-block-start: var(--spacing-4); border-block-start: 1px solid var(--color-border-default); color: var(--color-text-secondary); font-size: var(--font-size-caption-default); line-height: var(--line-height-caption-default); }
 .discovery-page__status { grid-column: 1 / -1; }
 .discovery-demo-note span { overflow-wrap: anywhere; }
 .discovery-page__status:empty { display: none; }
@@ -81,7 +81,6 @@
 .discovery-page input:is([type='date'], [type='time']):focus-within { outline: var(--focus-ring-width) solid var(--color-border-focus); outline-offset: var(--focus-ring-offset); }
 
 @media (max-width: 1200px) {
-  .discovery-page { inline-size: calc(100% - var(--spacing-16)); }
   .discovery-page__controls { padding-inline-end: 0; gap: var(--spacing-6); }
   .discovery-restaurants { gap: var(--spacing-6); }
   .discovery-options { grid-template-columns: 156px minmax(0, 1fr) auto; }
@@ -95,8 +94,6 @@
   .discovery-demo-note > .ui-text-action { grid-column: auto; grid-row: auto; }
 }
 @media (max-width: 768px) {
-  .discovery-page { inline-size: calc(100% - var(--spacing-8)); }
-
   .discovery-page { padding-block-start: var(--spacing-6); }
   .discovery-page__heading { flex-direction: column; gap: var(--spacing-2); }
   .discovery-page h1 { font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }

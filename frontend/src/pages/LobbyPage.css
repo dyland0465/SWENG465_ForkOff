@@ -1,9 +1,6 @@
 /* 04_Lobby (33:41). All additions are scoped to the Lobby route. */
-/* Home still clips its decorative collage; Lobby content and focus rings can reflow. */
-.home-screen.lobby-page-screen { overflow: visible; }
-
 .lobby-page {
-  inline-size: calc(100% - 160px);
+  inline-size: calc(100% - 2 * var(--layout-gutter));
   max-inline-size: var(--layout-content-max);
   margin-inline: auto;
   padding-block: 11px var(--spacing-8);
@@ -76,6 +73,7 @@
 }
 .lobby-member {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   gap: var(--spacing-4);
   min-block-size: 72px;
@@ -97,7 +95,8 @@
   font-weight: var(--font-weight-bold);
   line-height: var(--line-height-label-default);
 }
-.lobby-member__identity { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.lobby-member__identity { flex: 1 1 8rem; min-inline-size: 0; overflow-wrap: anywhere; }
+.lobby-member > div { min-inline-size: 0; }
 .lobby-member__identity .text-caption-default { margin-block-start: 2px; color: var(--color-text-secondary); }
 .lobby-member__badge {
   flex: 0 0 auto;
@@ -201,7 +200,7 @@
 }
 .lobby-round-filters__summary { margin-block-start: var(--spacing-3); font-size: 0.9375rem; line-height: 1.266667; color: var(--color-text-secondary); overflow-wrap: anywhere; }
 .lobby-filter-chips { display: flex; flex-wrap: wrap; gap: 10px; }
-.lobby-filter-tag { display: inline-flex; align-items: center; padding: 8px 12px; border-radius: var(--radius-full); background: var(--color-action-primary); color: var(--color-text-primary); font-size: 0.875rem; min-block-size: 44px; font-weight: var(--font-weight-bold);}
+.lobby-filter-tag { display: inline-flex; align-items: center; max-inline-size: 100%; padding: 8px 12px; border-radius: var(--radius-full); background: var(--color-action-primary); color: var(--color-text-primary); font-size: 0.875rem; min-block-size: 44px; font-weight: var(--font-weight-bold); overflow-wrap: anywhere; }
 .lobby-round-filters > .lobby-filter-chips { min-block-size: 44px; margin-block-start: 27px; }
 .lobby-settings-editor {margin-block-start: var(--spacing-6);}
 .lobby-settings-editor > summary { cursor: pointer; font-weight: var(--font-weight-bold);}
@@ -233,7 +232,6 @@
 .lobby-visually-hidden { position: absolute; inline-size: 1px; block-size: 1px; margin: -1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; border: 0; }
 
 @media (max-width: 1200px) {
-  .lobby-page { inline-size: calc(100% - var(--spacing-16)); }
   .lobby-page__columns { gap: var(--spacing-8); }
 }
 @media (max-width: 1000px) {
@@ -246,10 +244,6 @@
   .lobby-filter-editor__fields { grid-template-columns: repeat(auto-fit, minmax(min(100%, 14rem), 1fr)); }
 }
 @media (max-width: 768px) {
-  .lobby-page { inline-size: calc(100% - var(--spacing-8)); }
-  /* Keep horizontal space for enlarged labels instead of doubling the gutters. */
-  .lobby-page { inline-size: calc(100% - min(var(--spacing-8), 32px)); }
-
   .lobby-page { padding-block-start: var(--spacing-6); }
   .lobby-page__columns { gap: var(--spacing-6); }
   .lobby-page__title h1 { font-size: clamp(2rem, 6vw, var(--font-size-heading-h1)); line-height: 1.2; }
@@ -293,8 +287,8 @@
 .lobby-chat-preview { display: flex; flex-direction: column; }
 .lobby-chat-preview__empty { flex: 1; padding: var(--spacing-4); color: var(--color-text-secondary); }
 .lobby-chat-preview__bubble { white-space: pre-wrap; }
-.lobby-chat-preview__composer { display: flex; align-items: center; gap: var(--spacing-2); margin-block-start: auto; padding-block-start: var(--spacing-4); }
-.lobby-chat-preview__composer .lobby-chat-preview__draft { flex: 1; margin-block-start: 0; }
+.lobby-chat-preview__composer { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-2); margin-block-start: auto; padding-block-start: var(--spacing-4); }
+.lobby-chat-preview__composer .lobby-chat-preview__draft { flex: 1 1 12rem; min-inline-size: 0; margin-block-start: 0; }
 .lobby-page__back { margin-block-start: var(--spacing-6); }
 
 /* Keep the editor within the same card as the round summary. */
@@ -329,7 +323,8 @@
 .lobby-restaurant-preview__carousel-controls button:disabled { opacity: 0.45; cursor: default; }
 
 .lobby-restaurant-preview__stack { overflow-x: auto; overscroll-behavior-inline: contain; scrollbar-width: thin; }
-.lobby-restaurant-preview__stack button { flex: 0 0 calc((100% - 3 * var(--spacing-2)) / 4); }
+.lobby-restaurant-preview__stack button { flex: 0 0 calc((100% - 3 * var(--spacing-2)) / 4); min-inline-size: var(--target-size-min); }
+.lobby-restaurant-preview__carousel { min-inline-size: 0; }
 @media (prefers-reduced-motion: reduce) { .lobby-restaurant-preview__stack { scroll-behavior: auto; } }
 
 .lobby-round-filters > .lobby-restaurant-preview {
@@ -343,3 +338,7 @@
 
 
 .lobby-collection-source { margin-block-start: var(--spacing-4); padding: var(--spacing-3); border-radius: var(--radius-md); background: var(--color-bg-surface); color: var(--color-text-secondary); }
+
+@media (max-width: 240px) {
+  .lobby-page .lobby-member { grid-template-columns: minmax(0, 1fr); }
+}

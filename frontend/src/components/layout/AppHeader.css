@@ -1,57 +1,60 @@
 .app-header {
   position: relative;
-  z-index: 1;
-  padding-block-start: 28px;
+  z-index: 10;
+  flex: 0 0 auto;
+  inline-size: 100%;
   max-inline-size: var(--layout-page-max);
+  padding-block-start: clamp(0.5rem, 2svh, 1.75rem);
   margin-inline: auto;
 }
 
 .app-header__inner {
+  position: relative;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  inline-size: calc(100% - 160px);
-  min-block-size: 72px;
-  margin-inline: auto;
-  flex-wrap: wrap;
   gap: var(--spacing-2) var(--spacing-4);
+  min-inline-size: 0;
+  margin-inline: var(--layout-gutter);
 }
 
 .app-header__brand {
   position: relative;
   display: block;
   flex: 0 0 auto;
-  inline-size: 260px;
+  inline-size: clamp(11rem, 20vw, 16.25rem);
   max-inline-size: 100%;
-  block-size: 70px;
+  aspect-ratio: 26 / 7;
+  min-block-size: var(--target-size-min);
   overflow: hidden;
   border-radius: var(--radius-sm);
 }
 
-/* Preserve the image-fill crop supplied by the Figma Home header. */
+/* Preserve the crop of the original Fork Off wordmark. */
 .app-header__brand img {
   position: absolute;
   inset-inline-start: 7.42%;
-  inset-block-start: -23%;
+  inset-block-start: 50%;
   inline-size: 85.17%;
-  block-size: 146%;
+  block-size: auto;
+  transform: translateY(-50%);
 }
 
 .app-header__nav {
   display: flex;
+  flex: 1;
   align-items: center;
-  gap: var(--spacing-2);
+  justify-content: flex-end;
+  gap: var(--spacing-1);
   min-inline-size: 0;
   max-inline-size: 100%;
-  flex-wrap: wrap;
-  justify-content: flex-end;
 }
 
-.app-header__nav .ui-text-action {
-  padding-inline: var(--spacing-3);
+.app-header .ui-text-action {
+  max-inline-size: 100%;
+  padding-inline: clamp(0.5rem, 0.8vw, 0.75rem);
   border-radius: var(--radius-md);
   color: var(--color-text-primary);
-  max-inline-size: 100%;
   white-space: normal;
   overflow-wrap: anywhere;
   text-align: center;
@@ -59,68 +62,117 @@
 
 .app-header__divider {
   block-size: 1px;
-  margin-block-start: var(--spacing-4);
-  margin-inline: auto;
-  inline-size: calc(100% - 160px);
+  margin-block-start: clamp(0.5rem, 1.5svh, 1rem);
+  margin-inline: var(--layout-gutter);
   background: var(--color-border-default);
 }
 
-@media (max-width: 1200px) {
-  .app-header__inner, .app-header__divider {
-    inline-size: calc(100% - var(--spacing-16));
-  }
-}
-
-@media (max-width: 768px) {
-  .app-header {
-    padding-block-start: var(--spacing-6);
-  }
-
-  .app-header__inner {
-    flex-direction: column;
-    gap: var(--spacing-4);
-    inline-size: calc(100% - var(--spacing-8));
-    margin-inline: auto;
-  }
-
-  .app-header__brand {
-    inline-size: 234px;
-    block-size: 63px;
-  }
-
-  .app-header__nav {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--spacing-1);
-  }
-
-  .app-header__nav .ui-text-action {
-    padding-inline: var(--spacing-2);
-  }
-
-  .app-header__divider {
-    inline-size: calc(100% - var(--spacing-8));
-    margin-block-start: var(--spacing-6);
-  }
-}
-
-/* Login tab: when logged in, the header shows "Hi, {username}" next to the
-   Log out button. .app-header__account lines the two up side by side, and
-   .app-header__user makes the greeting gray and keeps it on one line. */
 .app-header__account {
-  display: inline-flex;
-  align-items: center;
-  gap: var(--spacing-2);
+  position: relative;
+  flex: 0 0 auto;
   min-inline-size: 0;
   max-inline-size: 100%;
-  flex-wrap: wrap;
-  justify-content: center;
+}
+
+.app-header__account-toggle {
+  gap: var(--spacing-2);
+}
+
+.app-header__account-menu,
+.app-header__mobile-menu {
+  position: absolute;
+  z-index: 1;
+  inset-block-start: calc(100% + var(--spacing-2));
+  display: grid;
+  gap: var(--spacing-1);
+  max-block-size: calc(100dvh - 7rem);
+  padding: var(--spacing-2);
+  border: 1px solid var(--color-border-default);
+  border-radius: var(--radius-lg);
+  background: var(--color-bg-surface);
+  box-shadow: var(--shadow-popover);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.app-header__account-menu {
+  inset-inline-end: 0;
+  inline-size: min(20rem, calc(100vw - 2 * var(--layout-gutter)));
+}
+
+.app-header__account-menu .ui-text-action,
+.app-header__mobile-menu .ui-text-action {
+  justify-content: flex-start;
+  inline-size: 100%;
+  padding-inline: var(--spacing-3);
+  text-align: start;
 }
 
 .app-header__user {
+  min-inline-size: 0;
+  padding: var(--spacing-2) var(--spacing-3);
   color: var(--color-text-secondary);
-  white-space: nowrap;
-  max-inline-size: 12rem;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: var(--font-size-caption-default);
+  line-height: 1.4;
+  overflow-wrap: anywhere;
+}
+
+.app-header__mobile-controls,
+.app-header__mobile-menu { display: none; }
+
+.app-header__error {
+  margin: var(--spacing-2) var(--layout-gutter) 0;
+  color: var(--color-status-error);
+  overflow-wrap: anywhere;
+}
+
+@media (max-width: 60rem) {
+  .app-header__inner {
+    gap: var(--spacing-2);
+  }
+
+  .app-header__brand {
+    inline-size: clamp(8rem, calc(100vw - 13rem), 11rem);
+  }
+
+  .app-header__nav { display: none; }
+
+  .app-header__mobile-controls {
+    display: flex;
+    flex: 0 0 auto;
+    align-items: center;
+    gap: var(--spacing-2);
+  }
+
+  .app-header__join {
+    border: 1px solid var(--color-border-default);
+    background: var(--color-bg-surface);
+    font-size: var(--font-size-label-default);
+  }
+
+  .app-header__menu-toggle {
+    display: inline-grid;
+    place-items: center;
+    min-inline-size: var(--target-size-min);
+    min-block-size: var(--target-size-min);
+    padding: var(--spacing-2);
+    border: 1px solid var(--color-border-default);
+    border-radius: var(--radius-md);
+    color: var(--color-text-primary);
+    background: var(--color-bg-surface);
+    cursor: pointer;
+  }
+
+  .app-header__menu-toggle:hover { background: var(--neutral-gray-100); }
+
+  .app-header__mobile-menu {
+    display: grid;
+    inset-inline: 0;
+  }
+}
+
+/* High zoom can leave less than a compact phone's width; retain usable controls. */
+@media (max-width: 19.999rem) {
+  .app-header__inner { flex-wrap: wrap; }
+  .app-header__mobile-controls { flex: 1 1 100%; justify-content: space-between; }
 }

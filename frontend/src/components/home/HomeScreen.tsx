@@ -18,8 +18,7 @@ export function HomeScreen({ onCreateLobby, onJoinLobby }: HomeScreenProps) {
         </h1>
         <p className="home-hero__tagline">Dinner, Decided</p>
         <p className="home-hero__description">
-          Fork Off turns preferences into a shortlist, a quick vote, and one
-          clear place to eat - without exposing anyone’s vote.
+          Shortlist restaurants, vote privately, and decide where to eat.
         </p>
         <div className="home-hero__actions">
           <Button onClick={onCreateLobby}>Create a lobby</Button>
@@ -27,15 +26,16 @@ export function HomeScreen({ onCreateLobby, onJoinLobby }: HomeScreenProps) {
         </div>
         <GuestGroupsReminder context="home" />
       </div>
-      <img
-        className="home-hero__illustration"
-        src={heroFoodCollage}
-        width="2172"
-        height="724"
-        alt=""
-        aria-hidden="true"
-        fetchPriority="high"
-      />
+      <div className="home-hero__artwork" aria-hidden="true">
+        <img
+          className="home-hero__illustration"
+          src={heroFoodCollage}
+          width="2171"
+          height="724"
+          alt=""
+          fetchPriority="high"
+        />
+      </div>
     </main>
   )
 }

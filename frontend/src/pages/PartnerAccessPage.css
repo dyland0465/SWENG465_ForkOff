@@ -7,7 +7,7 @@
     'benefits account';
   align-items: start;
   gap: var(--spacing-6) clamp(var(--spacing-6), 4vw, var(--spacing-16));
-  inline-size: min(calc(100% - 160px), 70rem);
+  inline-size: min(calc(100% - 2 * var(--layout-gutter)), 70rem);
   margin-inline: auto;
   padding-block: var(--spacing-12) var(--spacing-16);
 }
@@ -137,10 +137,6 @@
   border-radius: var(--radius-lg);
 }
 
-@media (max-width: 1200px) {
-  .partner-access { inline-size: min(calc(100% - var(--spacing-16)), 70rem); }
-}
-
 @media (max-width: 1024px) {
   .partner-access__row:not(.partner-access__row--two) { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .partner-access__row:not(.partner-access__row--two) > :first-child { grid-column: 1 / -1; }
@@ -151,7 +147,7 @@
     grid-template-columns: minmax(0, 1fr);
     grid-template-rows: auto;
     grid-template-areas: 'intro' 'account' 'benefits';
-    inline-size: min(calc(100% - var(--spacing-8)), 36rem);
+    inline-size: min(calc(100% - 2 * var(--layout-gutter)), 36rem);
     padding-block: var(--spacing-8) var(--spacing-12);
   }
 

@@ -1,5 +1,5 @@
 /* 06_Voting (33:67). The header composes the existing Discovery shell. */
-.voting-page { inline-size: calc(100% - 160px); max-inline-size: var(--layout-content-max); margin-inline: auto; padding-block: 33px var(--spacing-8); }
+.voting-page { inline-size: calc(100% - 2 * var(--layout-gutter)); max-inline-size: var(--layout-content-max); margin-inline: auto; padding-block: 33px var(--spacing-8); overflow-wrap: anywhere; }
 .voting-page__heading { display: flex; align-items: start; justify-content: space-between; gap: var(--spacing-6); }
 .voting-page__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); }
 .voting-page h1 { font-size: var(--font-size-heading-h1); line-height: 50px; }
@@ -7,9 +7,9 @@
 .voting-page__heading .ui-progress { flex: 0 1 420px; margin-block-start: 10px; }
 .voting-page__columns { display: grid; grid-template-columns: minmax(0, 620fr) minmax(0, 612fr); gap: var(--spacing-12); margin-block-start: 51px; align-items: start; }
 .voting-page__visual { min-inline-size: 0; }
-.voting-photo { display: block; inline-size: 100%; block-size: 520px; border-radius: var(--spacing-6); object-fit: cover; }
+.voting-photo { display: block; inline-size: 100%; block-size: auto; aspect-ratio: 620 / 520; max-block-size: min(32.5rem, 65svh); border-radius: var(--spacing-6); object-fit: cover; }
 .voting-keyboard { margin-block-start: 42px; color: var(--color-text-secondary); font-size: var(--font-size-caption-default); line-height: 18px; }
-.voting-card { min-inline-size: 0; min-block-size: 583px; padding: 27px 31px; border: 1px solid var(--color-border-default); border-radius: var(--spacing-6); background: var(--color-bg-surface); }
+.voting-card { min-inline-size: 0; padding: 27px 31px; border: 1px solid var(--color-border-default); border-radius: var(--spacing-6); background: var(--color-bg-surface); }
 .voting-card > h2 { font-size: 2.125rem; line-height: 43px; }
 .voting-card__meta { margin-block-start: 7px; color: var(--color-text-secondary); font-size: var(--font-size-label-default); line-height: 20px; }
 .voting-card__features { display: flex; flex-wrap: wrap; gap: 10px; margin: 28px 0 0; padding: 0; list-style: none; }
@@ -47,7 +47,6 @@
 .voting-complete .voting-undo { margin-block-start: 0; }
 
 @media (max-width: 1200px) {
-  .voting-page { inline-size: calc(100% - var(--spacing-16)); }
   .voting-page__heading .ui-progress { flex-basis: 320px; }
   .voting-page__columns { gap: var(--spacing-8); }
   .voting-card { padding-inline: 23px; }
@@ -65,7 +64,7 @@
   .voting-demo-note { grid-template-columns: minmax(0, 1fr); }
 }
 @media (max-width: 768px) {
-  .voting-page { inline-size: calc(100% - var(--spacing-8)); padding-block-start: var(--spacing-6); }
+  .voting-page { padding-block-start: var(--spacing-6); }
   .voting-page h1 { font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
   .voting-card > h2 { font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
   .voting-card__features, .voting-card__match { margin-block-start: var(--spacing-6); }
@@ -80,18 +79,19 @@
 }
 
 /* Restaurant voting card */
-.voting-card { display: flex; flex-direction: column; min-height: 520px; padding: 32px; }
+.voting-card { display: flex; flex-direction: column; padding: clamp(var(--spacing-4), 2.5vw, var(--spacing-8)); }
 .voting-card__eyebrow, .voting-card__facts span, .voting-card__visit span { color: var(--color-text-secondary); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.09em; }
 .voting-card__eyebrow { color: #bf370c; }
 .voting-card__heading h2 { margin-block-start: 8px; font-size: clamp(1.65rem, 2.4vw, 2.125rem); line-height: 1.15; overflow-wrap: anywhere; }
 .voting-card__category { margin-block-start: 8px; color: var(--color-text-secondary); text-transform: capitalize; }
-.voting-card__facts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-block-start: 24px; padding: 16px; border-radius: var(--radius-md); background: var(--color-bg-canvas); }
+.voting-card__facts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 4rem), 1fr)); gap: 12px; margin-block-start: 24px; padding: 16px; border-radius: var(--radius-md); background: var(--color-bg-canvas); }
 .voting-card__facts div { display: grid; align-content: start; gap: 5px; min-width: 0; }
 .voting-card__facts strong { font-size: 1rem; overflow-wrap: anywhere; }
 .voting-card__facts small, .voting-card__visit small { color: var(--color-text-secondary); font-size: 0.75rem; }
-.voting-card__visit { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto; gap: 16px; align-items: start; margin-block-start: 22px; }
+.voting-card__visit { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr)); gap: 16px; align-items: start; margin-block-start: 22px; }
+.voting-card__visit > div { min-inline-size: 0; }
 .voting-card__visit p { margin-block-start: 6px; font-size: 0.9375rem; line-height: 1.4; overflow-wrap: anywhere; }
-.voting-card__actions { display: flex; align-items: flex-start; gap: var(--spacing-2); }
+.voting-card__actions { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--spacing-2); }
 .voting-card__actions .google-maps-link { flex: 0 0 44px; }
 .voting-card__partner { margin-block: 18px 12px; }
 .voting-card__partner span { color: var(--color-text-secondary); font-size: 0.6875rem; font-weight: 700; letter-spacing: 0.09em; }
@@ -111,7 +111,7 @@
 }
 .voting-menu__header { flex-wrap: wrap; align-items: center; }
 .voting-menu__header h3 { font-size: var(--font-size-label-default); }
-.voting-menu__controls { display: flex; gap: var(--spacing-2); }
+.voting-menu__controls { display: flex; flex-wrap: wrap; gap: var(--spacing-2); }
 .voting-menu__controls .ui-button {
   padding-inline: var(--spacing-3);
   font-size: var(--font-size-caption-default);
@@ -126,12 +126,14 @@
   line-height: 1.4;
   overflow-wrap: anywhere;
 }
-.voting-menu__item-heading span { flex-shrink: 0; font-weight: var(--font-weight-bold); }
+.voting-menu__item-heading { flex-wrap: wrap; }
+.voting-menu__item-heading strong { min-inline-size: 0; }
+.voting-menu__item-heading span { font-weight: var(--font-weight-bold); }
 .voting-menu__item p, .voting-menu__item small { color: var(--color-text-secondary); }
 .voting-menu__item small { font-size: var(--font-size-caption-default); }
 .voting-menu__source { display: inline-flex; align-items: center; min-block-size: var(--target-size-min); font-size: var(--font-size-caption-default); }
 .voting-card .voting-card__privacy { min-height: 0; margin-block-start: 14px; padding: 0; border: 0; background: none; color: var(--color-text-secondary); font-weight: 400; }
-@media (max-width: 480px) { .voting-card { padding: 20px; } .voting-card__visit { grid-template-columns: 1fr auto; } .voting-card__visit > div:nth-child(2) { grid-row: 2; } .voting-card .voting-controls { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 480px) { .voting-card { padding: var(--spacing-4); } .voting-card .voting-controls { grid-template-columns: repeat(auto-fit, minmax(min(100%, 6.5rem), 1fr)); } }
 
 .voting-page__columns { align-items: stretch; }
 .voting-page__visual { display: flex; flex-direction: column; gap: var(--spacing-4); }

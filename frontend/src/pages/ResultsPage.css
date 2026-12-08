@@ -1,5 +1,5 @@
 /* 09_Results_And_Final_Choice (33:106). Dynamic local results replace Figma group fixtures. */
-.results-page { inline-size: calc(100% - 160px); max-inline-size: var(--layout-content-max); margin-inline: auto; padding-block: 33px var(--spacing-8); }
+.results-page { inline-size: calc(100% - 2 * var(--layout-gutter)); max-inline-size: var(--layout-content-max); margin-inline: auto; padding-block: 33px var(--spacing-8); }
 .results-page__heading { display: flex; justify-content: space-between; gap: var(--spacing-6); }
 .results-page__title { display: flex; align-items: center; flex-wrap: wrap; gap: var(--spacing-3); }
 .results-page h1 { font-size: var(--font-size-heading-h1); line-height: 50px; }
@@ -11,15 +11,15 @@
 .results-ranking { min-inline-size: 0; }
 .results-ranking > h2 { font-size: 1.5rem; line-height: 30px; }
 .results-list { display: grid; gap: 18px; margin: 14px 0 0; padding: 0; list-style: none; }
-.results-row { display: flex; align-items: center; gap: var(--spacing-3); min-block-size: 88px; padding: var(--spacing-3) var(--spacing-4); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
+.results-row { display: flex; flex-wrap: wrap; align-items: center; gap: var(--spacing-3); min-block-size: 88px; padding: var(--spacing-3) var(--spacing-4); border: 1px solid var(--color-border-default); border-radius: var(--radius-lg); background: var(--color-bg-surface); }
 .results-row--selected { border-color: var(--color-action-primary); box-shadow: inset 0 0 0 1px var(--color-action-primary); }
 .results-row__rank { display: grid; place-items: center; flex: 0 0 48px; block-size: 48px; border-radius: var(--radius-full); background: var(--neutral-gray-100); font-size: var(--font-size-body-large); font-weight: var(--font-weight-bold); }
 .results-row--yes .results-row__rank { background: var(--color-action-primary); }
 .results-row__photo { flex: 0 0 48px; inline-size: 48px; block-size: 48px; object-fit: cover; border-radius: var(--radius-sm); }
-.results-row__copy { flex: 1; min-inline-size: 0; }
-.results-row h3 { font-size: var(--font-size-body-large); line-height: 22px; }
+.results-row__copy { flex: 1; min-inline-size: 0; overflow-wrap: anywhere; }
+.results-row h3 { font-size: var(--font-size-body-large); line-height: 1.25; }
 .results-row h3 .ui-text-action { min-block-size: 44px; padding: 0; color: var(--color-text-primary); font-size: inherit; line-height: inherit; text-align: start; overflow-wrap: anywhere; }
-.results-row__copy p { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 17px; }
+.results-row__copy p { color: var(--color-text-secondary); font-size: 0.8125rem; line-height: 1.3; }
 .results-row__copy .results-row__decision { margin-block-start: var(--spacing-1); font-weight: var(--font-weight-bold); }
 .results-row__copy .results-row__decision--yes { color: var(--color-status-success); }
 .results-row__copy .results-row__decision--veto { color: var(--color-status-error); }
@@ -51,7 +51,6 @@
 .results-footer span { overflow-wrap: anywhere; }
 .results-footer > div { display: flex; flex-wrap: wrap; align-items: start; gap: var(--spacing-3); }
 @media (max-width: 1200px) {
-  .results-page { inline-size: calc(100% - var(--spacing-16)); }
   .results-page__columns { gap: var(--spacing-6); grid-template-columns: minmax(0, 3fr) minmax(0, 2fr); }
   .results-row { flex-wrap: wrap; }
   .results-row__copy { flex-basis: calc(100% - 140px); }
@@ -65,10 +64,10 @@
   .results-choice { inline-size: 100%; max-inline-size: 560px; min-block-size: 0; }
 }
 @media (max-width: 768px) {
-  .results-page { inline-size: calc(100% - var(--spacing-8)); padding-block-start: var(--spacing-6); }
+  .results-page { padding-block-start: var(--spacing-6); }
   .results-page h1 { font-size: var(--font-size-heading-h2); line-height: var(--line-height-heading-h2); }
   .results-row { gap: var(--spacing-2); padding: var(--spacing-3); }
-  .results-row__copy { flex-basis: calc(100% - 120px); }
+  .results-row__copy { flex-basis: 100%; }
   .results-choice__body { padding-inline: var(--spacing-4); }
   .results-choice__actions { grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: var(--spacing-2); }
   .results-counts > div { padding-inline: var(--spacing-1); }

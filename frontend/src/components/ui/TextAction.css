@@ -4,6 +4,7 @@
   justify-content: center;
   min-inline-size: var(--target-size-min);
   min-block-size: var(--target-size-min);
+  max-inline-size: 100%;
   padding: var(--spacing-3) var(--spacing-2);
   border: 0;
   border-radius: var(--radius-sm);
@@ -14,6 +15,9 @@
   background: transparent;
   text-decoration: underline;
   text-underline-offset: 2px;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  text-align: center;
   cursor: pointer;
   transition: background-color 150ms ease;
 }

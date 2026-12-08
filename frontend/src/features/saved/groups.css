@@ -1,5 +1,5 @@
 .groups-page {
-  inline-size: calc(100% - 160px);
+  inline-size: calc(100% - 2 * var(--layout-gutter));
   max-inline-size: var(--layout-content-max);
   margin-inline: auto;
   padding-block: var(--spacing-8) var(--spacing-16);
@@ -67,9 +67,9 @@
 .ui-dialog:has(.groups-danger-button) .ui-button { white-space: normal; }
 .ui-dialog:has(.groups-danger-button) .ui-dialog__body > p + p,
 .ui-dialog:has(.groups-danger-button) .ui-dialog__body > .groups-danger-button { margin-block-start: var(--spacing-4); }
-@media (max-width: 1200px) { .groups-page { inline-size: calc(100% - var(--spacing-16)); } .groups-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
+@media (max-width: 1200px) { .groups-grid { grid-template-columns: repeat(2,minmax(0,1fr)); } }
 @media (max-width: 768px) {
-  .groups-page { inline-size: calc(100% - var(--spacing-8)); padding-block-start: var(--spacing-6); }
+  .groups-page { padding-block-start: var(--spacing-6); }
   .groups-page h1 { font-size: clamp(2rem,6vw,var(--font-size-heading-h1)); }
   .groups-page h2 { font-size: 1.5rem; }
   .groups-grid, .groups-steps, .group-details__layout { grid-template-columns: minmax(0,1fr); }
