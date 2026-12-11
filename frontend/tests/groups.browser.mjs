@@ -26,8 +26,10 @@ const groupFixture = () => ({ _id: groupId, name: 'Friday dinner crew', members:
 ] })
 const inviteFixture = () => ({ id: invitationId, lobbyId, lobbyName: 'Dinner with Sam', lobbyCode: 'ABC123' })
 const restaurant = {id:'fixture_place',name:'Fixture Kitchen',address:'123 State Street',category:'restaurant',googleMapsUri:null,photoUrl:null,photoAuthors:[]}
+const nextRestaurant = {...restaurant, id:'fixture_bistro', name:'Fixture Bistro'}
 const state = { user: null, groups: [groupFixture()], invitations: [inviteFixture()], groupsError: false,
   invitationsError: false, deleteError: false, joinError: false, declineError: false, inviteError: false,
+  voteError: false, holdVote: false, releaseVote: null,
   groupsDelay: 0, invitationsDelay: 0, mutationDelay: 0, isHost: true, status: 'waiting', created: 0,
   favorites:[], collections:[], messages:[], round:null, location:'Erie, PA' }
 const requests = []
@@ -202,6 +204,7 @@ async function intercept({ requestId, request }) {
   if (route === '/api/saved/favorites') return respond(requestId, {placeIds: state.favorites})
   if (route.startsWith('/api/places/')) return respond(requestId, {place:{displayName:{text:restaurant.name}}})
   if (route === '/api/restaurants/search') return respond(requestId, {restaurants:[{placeId:restaurant.id,name:restaurant.name,address:restaurant.address,googleMapsUri:null}],total:1,pageSize:10})
+  if (method === 'GET' && /^\/api\/restaurants\/[^/]+\/menu$/.test(route)) return respond(requestId, {restaurantId:route.split('/')[3], menu:null})
   if (/\/api\/saved\/collections\/[^/]+\/share$/.test(route)) return respond(requestId, {token:'a'.repeat(64)})
   if (route === '/api/lobbies' && method === 'POST') { state.created++; return respond(requestId, {lobby: snapshot()}, 201) }
   if (/^\/api\/lobbies\/[^/]+\/join$/.test(route)) {
@@ -216,13 +219,17 @@ async function intercept({ requestId, request }) {
   }
   if (route.endsWith('/restaurants')) return respond(requestId, {lobbyId,attribution:'Google Maps',count:1,restaurants:[restaurant], warnings:[]})
   if (route.endsWith('/round')) {
-    if (method === 'POST') state.round = {id:'fixture-round',restaurants:[restaurant],decisions:{},canVote:true,completed:0,totalMembers:3,complete:false,results:null}
+    if (method === 'POST') state.round = {id:'fixture-round',restaurants:[restaurant,nextRestaurant],decisions:{},canVote:true,completed:0,totalMembers:3,complete:false,results:null}
     return respond(requestId, {round:state.round}, method === 'POST' ? 201 : 200)
   }
   if (route.endsWith('/round/vote') && method === 'PUT') {
-    state.round = {...state.round,decisions:{[restaurant.id]:body.decision},complete:true,completed:3,results:[{restaurant,yes:3,no:0,veto:0,skip:0}]}
+    if (state.voteError) return respond(requestId, {message:'Could not save your vote.'}, 503)
+    if (state.holdVote) await new Promise(resolve => { state.releaseVote = resolve })
+    const decisions = {...state.round.decisions, [body.restaurantId]:body.decision}
+    state.round = {...state.round, decisions, completed:Object.keys(decisions).length === 2 ? 1 : 0}
     return respond(requestId, {round:state.round})
   }
+  if (route.endsWith('/round/engagement') && method === 'POST') return respond(requestId, {ok:true})
   fixtureErrors.push(`${method} ${route}`); return respond(requestId, {message:`Unexpected fixture request: ${method} ${route}`}, 404)
 }
 
@@ -391,8 +398,30 @@ try {
   await check(`!!document.querySelector('.voting-choice--yes') && !document.querySelector('.guest-groups-reminder')`, 'Voting retains existing controls without signup interruption')
   await navigate(`/lobbies/${lobbyId}/results`); await waitText('Waiting for the group')
   await check(`!document.querySelector('.guest-groups-reminder')`, 'Incomplete results do not show completed-session signup reminder')
-  await navigate(`/lobbies/${lobbyId}/voting`); await waitText(restaurant.name); await button('YES')
-  await poll(() => evaluate(`location.pathname === ${JSON.stringify('/lobbies/' + lobbyId + '/results')}`), 'Completed vote enters results'); await waitText(restaurant.name)
+  await navigate(`/lobbies/${lobbyId}/voting`); await waitText(restaurant.name)
+  state.voteError = true
+  await activate('.voting-choice--yes')
+  await waitText('Could not save your vote.')
+  await check(`document.activeElement.matches('.voting-choice--yes') && !document.activeElement.hasAttribute('aria-disabled')`, 'Failed vote keeps the original choice focused and available to retry')
+  state.voteError = false
+  state.holdVote = true
+  const beforeRetry = requests.filter(request => request.route.endsWith('/round/vote')).length
+  await key('Enter'); await poll(() => Boolean(state.releaseVote), 'Vote request is pending')
+  await check(`document.activeElement.matches('.voting-choice--yes[aria-disabled="true"]')`, 'Saving keeps focus on the pending vote button')
+  await key('Enter')
+  state.holdVote = false
+  state.releaseVote()
+  await waitText(nextRestaurant.name)
+  assert.equal(requests.filter(request => request.route.endsWith('/round/vote')).length, beforeRetry + 1); pass('Repeated Enter during a pending vote sends one request')
+  await check(`document.activeElement.matches('.voting-card__heading h2') && document.activeElement.textContent === ${JSON.stringify(nextRestaurant.name)}`, 'Successful vote focuses the next restaurant heading')
+  await key('Tab')
+  await check(`document.activeElement.matches('.voting-choice--yes')`, 'Tab from the next heading reaches Yes')
+  await key('Enter'); await waitText('Waiting for the group')
+  await check(`document.activeElement.matches('.voting-complete h2') && document.activeElement.textContent === 'Waiting for the group'`, 'Final personal vote focuses the waiting heading')
+  state.round = {...state.round, complete:true, completed:3,
+    results:state.round.restaurants.map(restaurant => ({restaurant,yes:3,no:0,veto:0,skip:0}))}
+  await poll(() => evaluate(`location.pathname === ${JSON.stringify('/lobbies/' + lobbyId + '/results')}`), 'Completed group round enters results'); await waitText(restaurant.name)
+  await check(`document.activeElement.id === 'main-content'`, 'Results keeps the normal route focus handoff')
   assert.ok(requests.some(r => r.route.endsWith('/round/vote') && r.method === 'PUT' && r.body.roundId === 'fixture-round' && r.body.restaurantId === restaurant.id && r.body.decision === 'yes')); pass('Voting submits existing decision contract and renders server results')
   await check(`document.querySelector('.guest-groups-reminder--results')?.textContent.includes('Same crew next time?')`, 'Completed guest results show compact Saved Groups reminder')
 

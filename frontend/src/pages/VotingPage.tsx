@@ -1,6 +1,6 @@
 import { SaveRestaurant } from '../features/saved/SaveRestaurant'
 import { GoogleMapsLink } from '../components/ui/GoogleMapsLink'
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { generatePath, Navigate, useParams } from 'react-router'
 import { Button } from '../components/ui/Button'
 import { TextAction } from '../components/ui/TextAction'
@@ -32,6 +32,9 @@ function VotingScreen({ lobbyId }: { lobbyId: string }) {
   const [busy, setBusy] = useState(false)
   const [actionError, setActionError] = useState('')
   const [images, setImages] = useState<{ roundId: string; urls: Record<string, string> } | null>(null)
+  const voteInFlight = useRef(false)
+  const focusAfterVote = useRef<{ roundId: string; restaurantId: string; button: HTMLButtonElement } | null>(null)
+  const voteHeading = useRef<HTMLHeadingElement>(null)
   const roundId = round?.id
   useEffect(() => {
     if (!roundId || !round) return
@@ -55,24 +58,53 @@ function VotingScreen({ lobbyId }: { lobbyId: string }) {
   const current = round?.restaurants.find(item => !round.decisions[item.id])
   const processed = round ? Object.keys(round.decisions).length : 0
   const currentId = current?.id
+  const canVote = round?.canVote ?? false
+  const complete = round?.complete ?? false
+  const imagesReady = images?.roundId === roundId
   const canTrackView = Boolean(round?.canVote && !round.complete && images?.roundId === round.id)
   useEffect(() => {
     if (!roundId || !currentId || !canTrackView) return
     void lobbyRequest(`${base}/engagement`, 'POST', { roundId, restaurantId: currentId, kind: 'card_view' }).catch(() => {})
   }, [base, roundId, currentId, canTrackView])
-  if (round?.complete) return <Navigate to={generatePath(paths.results, { lobbyId })} replace />
+  useLayoutEffect(() => {
+    const pending = focusAfterVote.current
+    if (!pending || busy) return
+    if (pending.roundId !== roundId || !canVote || complete) {
+      focusAfterVote.current = null
+      return
+    }
+    if (currentId === pending.restaurantId || (currentId && !imagesReady) || !voteHeading.current) return
+
+    focusAfterVote.current = null
+    const active = document.activeElement
+    // The final ballot button is removed when the waiting screen takes its place.
+    if (active === pending.button || (active === document.body && !pending.button.isConnected)) {
+      voteHeading.current.focus()
+    }
+  }, [busy, canVote, complete, currentId, imagesReady, roundId])
+  if (complete) return <Navigate to={generatePath(paths.results, { lobbyId })} replace />
   async function start() {
     setBusy(true); setActionError('')
     try { await lobbyRequest(base, 'POST'); await refresh() }
     catch (cause) { setActionError(cause instanceof Error ? cause.message : 'Could not start voting.') }
     finally { setBusy(false) }
   }
-  async function vote(decision: Decision) {
-    if (!round || !current || busy) return
+  async function vote(decision: Decision, button: HTMLButtonElement) {
+    if (!round || !current || busy || voteInFlight.current) return
+    voteInFlight.current = true
+    focusAfterVote.current = document.activeElement === button
+      ? { roundId: round.id, restaurantId: current.id, button }
+      : null
     setBusy(true); setActionError('')
     try { await lobbyRequest(`${base}/vote`, 'PUT', { roundId: round.id, restaurantId: current.id, decision }); await refresh() }
-    catch (cause) { setActionError(cause instanceof Error ? cause.message : 'Could not save your vote.') }
-    finally { setBusy(false) }
+    catch (cause) {
+      focusAfterVote.current = null
+      setActionError(cause instanceof Error ? cause.message : 'Could not save your vote.')
+    }
+    finally {
+      voteInFlight.current = false
+      setBusy(false)
+    }
   }
   return <main id="main-content" className="voting-page" tabIndex={-1}>
     <div className="voting-page__heading"><div><h1>Vote for a restaurant</h1></div>{round && <p>{processed} of {round.restaurants.length} reviewed</p>}</div>
@@ -80,7 +112,7 @@ function VotingScreen({ lobbyId }: { lobbyId: string }) {
     {round?.warnings?.map(warning => <p key={warning}>{warning}</p>)}
     {loading ? <p role="status">Loading voting round…</p> : !round ? <section className="voting-complete"><h2>No round started</h2><p>The host can start a round using restaurants near the lobby location.</p>{lobby?.isHost && <Button disabled={busy} onClick={start}>{busy ? 'Finding restaurants…' : 'Start voting'}</Button>}<TextAction to={generatePath(paths.lobby, { lobbyId })}>Back to lobby</TextAction></section> : !round.canVote ? <section className="voting-complete"><h2>Round already in progress</h2><p>You joined after this round started. Results will appear when everyone finishes.</p></section> : current && images?.roundId !== round.id ? <p role="status">Loading restaurant photos before voting…</p> : current ? <div className="voting-page__columns"><div className="voting-page__visual">{images?.urls[current.id] ? <img className="voting-photo" src={images.urls[current.id]} alt={`Photo of ${current.name}`} /> : <div className="discovery-restaurant__photo-placeholder">Photo unavailable</div>}<div className="voting-page__photo-credit">{current.photoAuthors.length > 0 && <p>Photo: {current.photoAuthors.map((author, index) => <span key={index}>{index > 0 && ', '}{author.uri ? <a href={author.uri} target="_blank" rel="noreferrer">{author.displayName}</a> : author.displayName}</span>)}</p>}<p>Restaurant information from Google Maps</p></div></div><section className="voting-card" aria-label={`Vote on ${current.name}`}>
       <div className="voting-card__heading">
-        <h2>{current.name}</h2>
+        <h2 ref={voteHeading} tabIndex={-1}>{current.name}</h2>
         {current.partner && <PartnerBadge />}
       </div>
       <div className="voting-card__facts" aria-label="Restaurant details">
@@ -89,7 +121,7 @@ function VotingScreen({ lobbyId }: { lobbyId: string }) {
         <div><span>DISTANCE</span><strong>{current.distanceMiles != null ? `${current.distanceMiles} mi` : 'Not available'}</strong></div>
       </div>
       <div className="voting-card__vote">
-        <div className="voting-controls" role="group" aria-label={`Vote on ${current.name}`}>{(['yes', 'no', 'veto', 'skip'] as const).map(choice => <Button key={choice} disabled={busy} className={`voting-choice voting-choice--${choice}`} onClick={() => void vote(choice)}>{choice.toUpperCase()}</Button>)}</div>
+        <div className="voting-controls" role="group" aria-label={`Vote on ${current.name}`}>{(['yes', 'no', 'veto', 'skip'] as const).map(choice => <Button key={choice} aria-disabled={busy || undefined} className={`voting-choice voting-choice--${choice}`} onClick={event => void vote(choice, event.currentTarget)}>{choice.toUpperCase()}</Button>)}</div>
       </div>
       <RestaurantMenuCarousel key={`${round.id}:${current.id}`} placeId={current.id} name={current.name} address={current.address} />
       <div className="voting-card__visit">
@@ -109,7 +141,7 @@ function VotingScreen({ lobbyId }: { lobbyId: string }) {
           {current.partner.phone && <a href={`tel:${current.partner.phone.replace(/[^\d+]/g, '')}`}>{current.partner.phone}</a>}
         </p>}
       </div>}
-    </section></div> : <section className="voting-complete" role="status"><h2>Waiting for the group</h2><p>You've finished voting. {round.completed} of {round.totalMembers} members finished.</p><p>Results will appear automatically when everyone finishes.</p></section>}
+    </section></div> : <section className="voting-complete" role="status"><h2 ref={voteHeading} tabIndex={-1}>Waiting for the group</h2><p>You've finished voting. {round.completed} of {round.totalMembers} members finished.</p><p>Results will appear automatically when everyone finishes.</p></section>}
   </main>
 }
 export function VotingPage() { const { lobbyId } = useParams<'lobbyId'>(); return lobbyId ? <VotingScreen key={lobbyId} lobbyId={lobbyId} /> : <main id="main-content">Lobby unavailable.</main> }

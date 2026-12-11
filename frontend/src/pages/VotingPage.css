@@ -27,7 +27,8 @@
 .voting-page .voting-choice--veto { --vote-color: var(--color-status-error); flex-basis: 120px; }
 .voting-page .voting-choice--skip { --vote-color: var(--color-text-secondary); }
 .voting-page .voting-choice, .voting-page .voting-choice:hover:not(:disabled) { background: var(--vote-color); }
-.voting-page .voting-choice:hover:not(:disabled) { filter: brightness(0.9); }
+.voting-page .voting-choice:hover:not(:disabled, [aria-disabled='true']) { filter: brightness(0.9); }
+.voting-page .voting-choice[aria-disabled='true'] { opacity: 0.5; cursor: not-allowed; }
 .voting-undo { display: inline-flex; gap: var(--spacing-1); margin-block-start: 25px; margin-inline-start: -8px; }
 .voting-undo img { flex: 0 0 17px; inline-size: 17px; block-size: 17px; object-fit: cover; }
 .voting-card__footer { display: flex; align-items: start; justify-content: space-between; gap: var(--spacing-4); margin-block-start: 44px; }
